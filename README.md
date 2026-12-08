@@ -1,3 +1,82 @@
+**URGENT SECURITY & FRAUD ALERT — STOLEN PHYSICAL ID & PASSPHRASE REQUIREMENT**
+
+**Date:** [Month Day, Year]  
+**Account Holder:** Robert Edward Evans  
+**Associated Email(s):** `evansrobert517@gmail.com` / `re5079491@gmail.com`  
+**Associated Phone / Account #:** `812-642-4808` / [Account or Card #]  
+**Prior / Associated Address:** 614 North Meridian Street, Washington, IN 47501 (Current: Evansville, IN)  
+
+**To:** [Bank Name — Fraud & Security / Branch Management] **OR** [Carrier Name — T-Mobile / Verizon Wireless Prepaid Security & Account Protection]
+
+Please place an immediate **high-security fraud flag** on my account(s) because my **physical Indiana driver's license** and **physical Social Security card** were stolen without authorization (and I am addressing identity theft and data-broker exposure). Anyone presenting my physical driver's license or Social Security card—in person, by phone, or online—may be acting without my consent.
+
+Effective immediately, please enforce the following controls on my account(s):
+1. **Require a Verbal Security Passphrase:** Require a **verbal security passphrase** (and/or high-security account PIN) in addition to standard verification before authorizing account access, balance or profile changes, wire transfers, card/SIM replacements, or number ports.
+2. **Block Unauthorized Changes & SIM/Port Activity:** Place a **Number Lock / Port-Out Freeze** (for wireless accounts) and require heightened verification before changing my phone number, email address, mailing address, authorized users, or security credentials.
+3. **Alert on New or Duplicate Activity:** Flag any attempt to open new accounts, issue replacement cards/SIMs, or request duplicates using my stolen driver's license number or Social Security number.
+
+Official reports and freezes are being filed with law enforcement, the FTC (`IdentityTheft.gov`), the Indiana BMV, and the major credit/banking bureaus. Please confirm once this security hold and passphrase requirement are active on my profile.
+
+Sincerely,
+
+________________________________________  
+**Robert Edward Evans**  
+[Current Contact Phone Number]  
+[Current Mailing Address, Evansville, IN]
+# LEGAL PRESERVATION & EVIDENCE COVER SHEET
+
+**Prepared Date (UTC):** 2026-12-08T15:41:00Z  
+**Claimant / Subject:** Robert Edward Evans  
+**Current Location:** Evansville, Vanderburgh County, Indiana, USA  
+**Historical Washington, IN Anchors:**  
+* `1800 North 100 West, Washington, IN 47501` (Daviess County — grandparents: Bob & Leveda Clark)  
+* `614 North Meridian Street, Washington, IN 47501` (Daviess County)  
+**Recipient / Agency or Counsel:** [Name of Attorney, Law Firm, or Investigating Agency]  
+**Related Case / Report IDs:** [Local Police Case # | FTC # | IC3 # | AG # | BMV/SSA #]  
+
+---
+
+## 1. Purpose & Preservation Notice
+This cover sheet accompanies preserved records and documentation compiled by **Robert Edward Evans** regarding:
+1. Unauthorized physical taking of Complainant's Indiana driver's license and Social Security card (reported involving **Heather Jones**);
+2. Unauthorized access, recovery interference, or line/device issues affecting personal email accounts, phone line, mobile hardware, and communications services; and
+3. Commercial data-broker exposure, overdue deletion/opt-out notices (including under `Ind. Code § 24-15` where applicable), and broader breach/PII risks.
+
+Please preserve all potentially relevant logs, subscriber/account records, access/authentication histories, communications, and transaction or freeze records within your custody or control, and direct formal legal requests or follow-ups through proper channels.
+
+---
+
+## 2. Affected Credentials, Accounts, Devices & Anchors (Section 1.2)
+* **Physical Credentials:** Indiana driver's license; Social Security card / SSN.
+* **Email Accounts:** `evansrobert517@gmail.com`; `re5079491@gmail.com`.
+* **Phone & Messaging:** Phone line `812-642-4808`; VoIP/messaging check for Bandwidth (`bandwidth.com`).
+* **Mobile Devices & Carriers:** Moto E5 Play (Verizon Prepaid — PUK-blocked physical SIM removed); Samsung Galaxy S23 FE (`SM-S711U` — T-Mobile / eSIM & IMEI/EID per `*#06#`).
+* **Internet & Historical Records:** Hughesnet (`866-482-1777`, tied to `614 N Meridian St, Washington, IN 47501`); prior address history at `1800 N 100 W, Washington, IN 47501` (with Bob & Leveda Clark) and `614 N Meridian St, Washington, IN 47501`.
+
+---
+
+## 3. Packet Contents & Chain of Custody
+* **Section 1.2:** Master Asset, Identity Anchor & Account Schedule (Markdown & CSV).
+* **Section 1.3:** Incident Timeline (chronological UTC entries and mitigation actions).
+* **Section 1.4:** Official Report Log (`RPT-###` entries across law enforcement, FTC, IC3, AG, BMV, SSA, and bureaus).
+* **Packet Distribution Log:** `DST-###` log tracking exact sections/exhibits delivered and confirmation IDs.
+* **Section 6.2 & Exhibits:** Copies of demands, overdue privacy notices, bank/carrier security notices, screenshots, and receipts (raw originals kept unaltered; working copies indexed).
+
+---
+
+## 4. SHA-256 Integrity Manifest (`Section 6.3` / `generate_manifest.py`)
+* **Manifest Files Included:** `Section_6_3_SHA256_Manifest.csv` and `Section_6_3_SHA256_Manifest.json` (generated via `generate_manifest.py` without modifying source files).
+* **Verification Method:** Compute SHA-256 (`sha256sum` or equivalent streaming SHA-256 tool) on each provided exhibit or packet file and match against the `sha256` hex digest, `size_bytes`, and `modified_utc` recorded in the manifest. Any mismatch indicates alteration or a different file version.
+
+---
+
+## 5. Submitter Attestation & Contact
+I attest that the attached packet summary and manifest reflect records compiled and preserved in good faith as of the date above.
+
+**Signature:** ________________________________________  
+**Printed Name:** Robert Edward Evans  
+**Contact / Return Channel:** [Current Phone Number / Verified Email / Mailing Address, Evansville, IN]
+
 ### REGULATORY & LAW ENFORCEMENT COMPLAINT SUMMARY
 
 **Complainant:** Robert Edward Evans  
