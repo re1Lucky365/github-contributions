@@ -1,3 +1,581 @@
+schema_version: "1.0.0"
+zero_trust_profile:
+  organization_name: "Global Exchange Enterprises"
+  governance_repositories:
+    - "sovereign-global-law-hub"
+    - "global-recovery-roadmap"
+  workspace_repositories:
+    - "adpBetty"
+    - "github-workspace"
+  default_verification_status: "unverified_pending_check" # confirmed | observed_in_telemetry | unverified_pending_check
+  redaction_and_vault_policy:
+    strip_before_commit_or_archive:
+      - "raw_session_tokens"
+      - "oauth_tokens_and_secrets"
+      - "private_ssh_gpg_keys"
+      - "raw_tracking_identifiers"
+      - "unredacted_access_logs"
+    runtime_secrets_source: "codespaces_secrets_or_homelab_vault"
+    google_vault_scope: "google_workspace_retention_holds_ediscovery_only"
+    recovery_stack:
+      - "git_bundle_create_all_tags_and_verify"
+      - "restic_encrypted_keep_all_no_time_pruning"
+      - "zfs_snapshot_and_staging_rollback"
+
+entities:
+  - entity_id: "ENT-GEE-001"
+    legal_or_operating_name: "Global Exchange Enterprises"
+    role_classification:
+      - "data_controller"
+      - "counterparty_or_vendor"
+    verification_status: "unverified_pending_check"
+    last_verified_utc: "2026-12-08T14:35:00Z"
+    jurisdictions:
+      - "US"
+      - "US-IN"
+      - "EU"
+    identity_and_exposure_surface:
+      domains: []
+      auth_and_oauth_endpoints: []
+      devices_and_telecom_identifiers:
+        carrier_sim_esim_notes: ""
+        device_baselines: []
+      network_and_routing:
+        vpn_asn_ip_ranges: []
+      observed_trackers_or_brokers: []
+    legal_and_recovery_mapping:
+      constitutional_civil_rights:
+        statutes: []
+        notes: ""
+      privacy_do_not_sell_share:
+        statutes: []
+        rights_and_opt_out_notes: ""
+      copyright_ip_infringement:
+        statutes: []
+        notes: ""
+      disability_ownership_capacity:
+        statutes: []
+        notes: ""
+      lost_abandoned_unclaimed_property:
+        statutes: []
+        dormancy_and_recovery_notes: ""
+    zero_trust_controls:
+      authentication: "phishing_resistant_mfa_short_lived_credentials_mtls"
+      least_privilege_scope: "read_audit_separated_from_write_export_admin"
+      telemetry_and_drift:
+        monitor_auth_anomalies: true
+        monitor_token_reuse: true
+        monitor_geo_asn_shifts: true
+      retention_and_disposal:
+        lifecycle_policy: ""
+        staging_restore_verified: false
+# Zero Trust Identity & Entity Protection Record: Global Exchange Enterprises
+
+## 1. Record Metadata & Verification State
+* **Record ID:** `ENT-GEE-001`
+* **Entity Name:** Global Exchange Enterprises
+* **Entity Role:** `Counterparty / Vendor / Data Controller / Processor` *(specify applicable)*
+* **Verification Status:** `Unverified / Pending Check` *(use `Confirmed`, `Observed in Telemetry`, or `Unverified / Pending Check`)*
+* **Last Verified (UTC):** `2026-12-08T14:35:00Z`
+* **Mapped Repositories:** `sovereign-global-law-hub`, `global-recovery-roadmap`, `adpBetty`, `github-workspace`
+
+## 2. Identity, Telemetry & Exposure Surface
+* **Domains & Web Properties:** `<list domains or subdomains>`
+* **Authentication, SSO & OAuth Integrations:** `<list identity providers, OAuth apps, scopes, and token lifecycles>`
+* **Devices & Cellular / SIM / eSIM Scope:** `<list device classes, OS baselines, and carrier/SIM/eSIM controls>`
+* **Network, VPN, ASN & IP Footprint:** `<list known VPNs, ASNs, IP blocks, and cross-border routing notes>`
+* **Third-Party Trackers, SDKs & Data Brokers:** `<list observed trackers, ad/share flows, or broker touchpoints>`
+
+## 3. Global Statutory & Recovery Mapping
+| Legal / Governance Domain | Applicable Jurisdictions (ISO / Code) | Relevant Statutes, Rules & Authorities | Compliance, Opt-Out or Recovery Notes |
+| :--- | :--- | :--- | :--- |
+| **Constitutional & Civil Rights** | `US`, `US-IN`, `<others>` | `<statutes / constitutional provisions>` | `<due process, appeal, or rights notes>` |
+| **Privacy & "Do Not Sell / Share"** | `EU`, `US`, `<others>` | `<data protection / opt-out statutes>` | `<access, deletion, objection, or opt-out rules>` |
+| **Copyright, IP & Infringement** | `<jurisdictions>` | `<IP / copyright / licensing statutes>` | `<rights, licensing, or infringement notes>` |
+| **Disability Rights, Ownership & Capacity** | `<jurisdictions>` | `<accessibility / capacity / property statutes>` | `<accommodation, guardianship, or asset rules>` |
+| **Lost, Mislaid, Abandoned & Unclaimed Property** | `<jurisdictions>` | `<unclaimed property / escheatment statutes>` | `<dormancy periods, reporting, or claim steps>` |
+
+## 4. Zero Trust Controls, Redaction & Recovery Boundaries
+* **Identity & Access Controls:** Strong authentication, short-lived tokens/mTLS, least-privilege separation of audit vs. admin actions, and anomaly/drift monitoring.
+* **Pre-Commit & Pre-Archive Redaction:** Strip raw session tokens, OAuth secrets, private SSH/GPG keys, tracking IDs, and sensitive logs before Git commits or archive creation; inject runtime credentials via Codespaces secrets or homelab vaults.
+* **Vault & Recovery Boundary:** Keep Google Vault strictly scoped to Google Workspace retention, holds, and eDiscovery; preserve history via `--all --tags` Git bundles (`git bundle verify`), encrypted Restic snapshots (`keep-all`, no time-based pruning), and ZFS snapshots/rollbacks (`zfs snapshot` / `zfs rollback -r`) restored into clean staging directories before reconnecting remotes.
+
+## 5. Audit Log & Evidence Notes
+* **Confirmed Facts:** `<only verified primary-source or direct-inspection facts>`
+* **Observed Telemetry:** `<timestamped observations with raw secrets/tokens redacted>`
+* **Open Questions / Pending Checks:** `<items awaiting verification>`
+schema_version: "1.0.0"
+zero_trust_profile:
+  organization_name: "Global Exchange Enterprises"
+  governance_repositories:
+    - "sovereign-global-law-hub"
+    - "global-recovery-roadmap"
+  workspace_repositories:
+    - "adpBetty"
+    - "github-workspace"
+  default_verification_status: "unverified_pending_check" # confirmed | observed_in_telemetry | unverified_pending_check
+  redaction_and_vault_policy:
+    strip_before_commit_or_archive:
+      - "raw_session_tokens"
+      - "oauth_tokens_and_secrets"
+      - "private_ssh_gpg_keys"
+      - "raw_tracking_identifiers"
+      - "unredacted_access_logs"
+    runtime_secrets_source: "codespaces_secrets_or_homelab_vault"
+    google_vault_scope: "google_workspace_retention_holds_ediscovery_only"
+    recovery_stack:
+      - "git_bundle_create_all_tags_and_verify"
+      - "restic_encrypted_keep_all_no_time_pruning"
+      - "zfs_snapshot_and_staging_rollback"
+
+entities:
+  - entity_id: "ENT-GEE-001"
+    legal_or_operating_name: "Global Exchange Enterprises"
+    role_classification:
+      - "data_controller"
+      - "counterparty_or_vendor"
+    verification_status: "unverified_pending_check"
+    last_verified_utc: "2026-12-08T14:35:00Z"
+    jurisdictions:
+      - "US"
+      - "US-IN"
+      - "EU"
+    identity_and_exposure_surface:
+      domains: []
+      auth_and_oauth_endpoints: []
+      devices_and_telecom_identifiers:
+        carrier_sim_esim_notes: ""
+        device_baselines: []
+      network_and_routing:
+        vpn_asn_ip_ranges: []
+      observed_trackers_or_brokers: []
+    legal_and_recovery_mapping:
+      constitutional_civil_rights:
+        statutes: []
+        notes: ""
+      privacy_do_not_sell_share:
+        statutes: []
+        rights_and_opt_out_notes: ""
+      copyright_ip_infringement:
+        statutes: []
+        notes: ""
+      disability_ownership_capacity:
+        statutes: []
+        notes: ""
+      lost_abandoned_unclaimed_property:
+        statutes: []
+        dormancy_and_recovery_notes: ""
+    zero_trust_controls:
+      authentication: "phishing_resistant_mfa_short_lived_credentials_mtls"
+      least_privilege_scope: "read_audit_separated_from_write_export_admin"
+      telemetry_and_drift:
+        monitor_auth_anomalies: true
+        monitor_token_reuse: true
+        monitor_geo_asn_shifts: true
+      retention_and_disposal:
+        lifecycle_policy: ""
+        staging_restore_verified: false
+# Zero Trust Identity & Entity Protection Record: Global Exchange Enterprises
+
+## 1. Record Metadata & Verification State
+* **Record ID:** `ENT-GEE-001`
+* **Entity Name:** Global Exchange Enterprises
+* **Entity Role:** `Counterparty / Vendor / Data Controller / Processor` *(specify applicable)*
+* **Verification Status:** `Unverified / Pending Check` *(use `Confirmed`, `Observed in Telemetry`, or `Unverified / Pending Check`)*
+* **Last Verified (UTC):** `2026-12-08T14:35:00Z`
+* **Mapped Repositories:** `sovereign-global-law-hub`, `global-recovery-roadmap`, `adpBetty`, `github-workspace`
+
+## 2. Identity, Telemetry & Exposure Surface
+* **Domains & Web Properties:** `<list domains or subdomains>`
+* **Authentication, SSO & OAuth Integrations:** `<list identity providers, OAuth apps, scopes, and token lifecycles>`
+* **Devices & Cellular / SIM / eSIM Scope:** `<list device classes, OS baselines, and carrier/SIM/eSIM controls>`
+* **Network, VPN, ASN & IP Footprint:** `<list known VPNs, ASNs, IP blocks, and cross-border routing notes>`
+* **Third-Party Trackers, SDKs & Data Brokers:** `<list observed trackers, ad/share flows, or broker touchpoints>`
+
+## 3. Global Statutory & Recovery Mapping
+| Legal / Governance Domain | Applicable Jurisdictions (ISO / Code) | Relevant Statutes, Rules & Authorities | Compliance, Opt-Out or Recovery Notes |
+| :--- | :--- | :--- | :--- |
+| **Constitutional & Civil Rights** | `US`, `US-IN`, `<others>` | `<statutes / constitutional provisions>` | `<due process, appeal, or rights notes>` |
+| **Privacy & "Do Not Sell / Share"** | `EU`, `US`, `<others>` | `<data protection / opt-out statutes>` | `<access, deletion, objection, or opt-out rules>` |
+| **Copyright, IP & Infringement** | `<jurisdictions>` | `<IP / copyright / licensing statutes>` | `<rights, licensing, or infringement notes>` |
+| **Disability Rights, Ownership & Capacity** | `<jurisdictions>` | `<accessibility / capacity / property statutes>` | `<accommodation, guardianship, or asset rules>` |
+| **Lost, Mislaid, Abandoned & Unclaimed Property** | `<jurisdictions>` | `<unclaimed property / escheatment statutes>` | `<dormancy periods, reporting, or claim steps>` |
+
+## 4. Zero Trust Controls, Redaction & Recovery Boundaries
+* **Identity & Access Controls:** Strong authentication, short-lived tokens/mTLS, least-privilege separation of audit vs. admin actions, and anomaly/drift monitoring.
+* **Pre-Commit & Pre-Archive Redaction:** Strip raw session tokens, OAuth secrets, private SSH/GPG keys, tracking IDs, and sensitive logs before Git commits or archive creation; inject runtime credentials via Codespaces secrets or homelab vaults.
+* **Vault & Recovery Boundary:** Keep Google Vault strictly scoped to Google Workspace retention, holds, and eDiscovery; preserve history via `--all --tags` Git bundles (`git bundle verify`), encrypted Restic snapshots (`keep-all`, no time-based pruning), and ZFS snapshots/rollbacks (`zfs snapshot` / `zfs rollback -r`) restored into clean staging directories before reconnecting remotes.
+
+## 5. Audit Log & Evidence Notes
+* **Confirmed Facts:** `<only verified primary-source or direct-inspection facts>`
+* **Observed Telemetry:** `<timestamped observations with raw secrets/tokens redacted>`
+* **Open Questions / Pending Checks:** `<items awaiting verification>`
+schema_version: "1.0.0"
+zero_trust_profile:
+  organization_name: "Global Exchange Enterprises"
+  governance_repositories:
+    - "sovereign-global-law-hub"
+    - "global-recovery-roadmap"
+  workspace_repositories:
+    - "adpBetty"
+    - "github-workspace"
+  default_verification_status: "unverified_pending_check" # confirmed | observed_in_telemetry | unverified_pending_check
+  redaction_and_vault_policy:
+    strip_before_commit_or_archive:
+      - "raw_session_tokens"
+      - "oauth_tokens_and_secrets"
+      - "private_ssh_gpg_keys"
+      - "raw_tracking_identifiers"
+      - "unredacted_access_logs"
+    runtime_secrets_source: "codespaces_secrets_or_homelab_vault"
+    google_vault_scope: "google_workspace_retention_holds_ediscovery_only"
+    recovery_stack:
+      - "git_bundle_create_all_tags_and_verify"
+      - "restic_encrypted_keep_all_no_time_pruning"
+      - "zfs_snapshot_and_staging_rollback"
+
+entities:
+  - entity_id: "ENT-GEE-001"
+    legal_or_operating_name: "Global Exchange Enterprises"
+    role_classification:
+      - "data_controller"
+      - "counterparty_or_vendor"
+    verification_status: "unverified_pending_check"
+    last_verified_utc: "2026-12-08T14:35:00Z"
+    jurisdictions:
+      - "US"
+      - "US-IN"
+      - "EU"
+    identity_and_exposure_surface:
+      domains: []
+      auth_and_oauth_endpoints: []
+      devices_and_telecom_identifiers:
+        carrier_sim_esim_notes: ""
+        device_baselines: []
+      network_and_routing:
+        vpn_asn_ip_ranges: []
+      observed_trackers_or_brokers: []
+    legal_and_recovery_mapping:
+      constitutional_civil_rights:
+        statutes: []
+        notes: ""
+      privacy_do_not_sell_share:
+        statutes: []
+        rights_and_opt_out_notes: ""
+      copyright_ip_infringement:
+        statutes: []
+        notes: ""
+      disability_ownership_capacity:
+        statutes: []
+        notes: ""
+      lost_abandoned_unclaimed_property:
+        statutes: []
+        dormancy_and_recovery_notes: ""
+    zero_trust_controls:
+      authentication: "phishing_resistant_mfa_short_lived_credentials_mtls"
+      least_privilege_scope: "read_audit_separated_from_write_export_admin"
+      telemetry_and_drift:
+        monitor_auth_anomalies: true
+        monitor_token_reuse: true
+        monitor_geo_asn_shifts: true
+      retention_and_disposal:
+        lifecycle_policy: ""
+        staging_restore_verified: false
+# Zero Trust Identity & Entity Protection Record: Global Exchange Enterprises
+
+## 1. Record Metadata & Verification State
+* **Record ID:** `ENT-GEE-001`
+* **Entity Name:** Global Exchange Enterprises
+* **Entity Role:** `Counterparty / Vendor / Data Controller / Processor` *(specify applicable)*
+* **Verification Status:** `Unverified / Pending Check` *(use `Confirmed`, `Observed in Telemetry`, or `Unverified / Pending Check`)*
+* **Last Verified (UTC):** `2026-12-08T14:35:00Z`
+* **Mapped Repositories:** `sovereign-global-law-hub`, `global-recovery-roadmap`, `adpBetty`, `github-workspace`
+
+## 2. Identity, Telemetry & Exposure Surface
+* **Domains & Web Properties:** `<list domains or subdomains>`
+* **Authentication, SSO & OAuth Integrations:** `<list identity providers, OAuth apps, scopes, and token lifecycles>`
+* **Devices & Cellular / SIM / eSIM Scope:** `<list device classes, OS baselines, and carrier/SIM/eSIM controls>`
+* **Network, VPN, ASN & IP Footprint:** `<list known VPNs, ASNs, IP blocks, and cross-border routing notes>`
+* **Third-Party Trackers, SDKs & Data Brokers:** `<list observed trackers, ad/share flows, or broker touchpoints>`
+
+## 3. Global Statutory & Recovery Mapping
+| Legal / Governance Domain | Applicable Jurisdictions (ISO / Code) | Relevant Statutes, Rules & Authorities | Compliance, Opt-Out or Recovery Notes |
+| :--- | :--- | :--- | :--- |
+| **Constitutional & Civil Rights** | `US`, `US-IN`, `<others>` | `<statutes / constitutional provisions>` | `<due process, appeal, or rights notes>` |
+| **Privacy & "Do Not Sell / Share"** | `EU`, `US`, `<others>` | `<data protection / opt-out statutes>` | `<access, deletion, objection, or opt-out rules>` |
+| **Copyright, IP & Infringement** | `<jurisdictions>` | `<IP / copyright / licensing statutes>` | `<rights, licensing, or infringement notes>` |
+| **Disability Rights, Ownership & Capacity** | `<jurisdictions>` | `<accessibility / capacity / property statutes>` | `<accommodation, guardianship, or asset rules>` |
+| **Lost, Mislaid, Abandoned & Unclaimed Property** | `<jurisdictions>` | `<unclaimed property / escheatment statutes>` | `<dormancy periods, reporting, or claim steps>` |
+
+## 4. Zero Trust Controls, Redaction & Recovery Boundaries
+* **Identity & Access Controls:** Strong authentication, short-lived tokens/mTLS, least-privilege separation of audit vs. admin actions, and anomaly/drift monitoring.
+* **Pre-Commit & Pre-Archive Redaction:** Strip raw session tokens, OAuth secrets, private SSH/GPG keys, tracking IDs, and sensitive logs before Git commits or archive creation; inject runtime credentials via Codespaces secrets or homelab vaults.
+* **Vault & Recovery Boundary:** Keep Google Vault strictly scoped to Google Workspace retention, holds, and eDiscovery; preserve history via `--all --tags` Git bundles (`git bundle verify`), encrypted Restic snapshots (`keep-all`, no time-based pruning), and ZFS snapshots/rollbacks (`zfs snapshot` / `zfs rollback -r`) restored into clean staging directories before reconnecting remotes.
+
+## 5. Audit Log & Evidence Notes
+* **Confirmed Facts:** `<only verified primary-source or direct-inspection facts>`
+* **Observed Telemetry:** `<timestamped observations with raw secrets/tokens redacted>`
+* **Open Questions / Pending Checks:** `<items awaiting verification>`
+Here is the complete master index of everything built for adpBetty and github-workspace across your re1Lucky365 and adpsnake7-beep accounts:
+​1. Workspace Package & Manifests
+​Python Orchestrator: github_orchestrator/__init__.py, github_orchestrator/manifest.py, github_orchestrator/cli.py, and setup.py (github-orchestrator CLI).
+​Manifests & Tests: adpbetty-manifest.yaml, repo-manifest.example.yaml, repo-manifest.example.json, tests/test_manifest.py, and .gitignore.
+​Core Repositories Tracked: adpBetty, adpBetty-core, Master-Hub, github-workspace, sovereign-global-law-hub, global-recovery-roadmap, ghidra-mcp-pipeline, ghidra-mcp-repo-all-, temperate-card, egret-core, Foundry-Local, hone-ai, morphoGen, docs-1, snyk-azure-pipelines-task, and Csv-to-openmetrics.
+​2. Codespace, CI & Automation Scripts
+​Codespace & CI: .devcontainer/devcontainer.json, .devcontainer/init-codespace.sh, .github/workflows/security-scan.yml (fetch-depth: 0), and custom Semgrep rules in rules/workspace-security.yml.
+​Runner & Audit Scripts: build-all-github.sh, audit-repos.sh, backup-restore-all.sh, verify-restore.sh, and run-baseline-pipeline.sh.
+​Scheduled Service: systemd service and timer units for automated full-history backups.
+​3. Security, Vault Boundaries & Full-History Recovery
+​"One Way In, No Way Out": Signed SSH/GPG commits (includeIf), branch rulesets, CODEOWNERS enforcement, HTTPS-only transport, and full-history Gitleaks, Betterleaks, and Semgrep scans. Keep raw secrets, keys, and sensitive logs out of Git; use vaults/Codespaces secrets for runtime credentials and keep Google Vault scoped to Google Workspace retention, holds, and eDiscovery.
+​Keep-All Full-History Stack: --all --tags Git bundles (git bundle verify), encrypted Restic snapshots with a keep-all policy (no time-based pruning) plus optional restic copy off-site sync, and ZFS snapshots/rollbacks (zfs snapshot / zfs rollback -r), restoring into clean staging directories before reconnecting remotes.
+​4. Global Legal & Domain Scope
+​Legal & Governance: Constitutional/civil rights, copyright/IP/infringement, privacy and "Do Not Sell / Share" regimes, disability rights/asset ownership/capacity, and lost/mislaid/abandoned/unclaimed property statutes in sovereign-global-law-hub and global-recovery-roadmap.
+​Domain Registries: AI platforms/apps, devices/computers/electronics, cellular carriers/SIM/eSIM identity, data lifecycles, countries/jurisdictions, roles/entities, and VPNs/ASNs/IP ranges, with raw session/OAuth/tracking tokens stripped before archiving.
+​Next Step
+​Run ./run-baseline-pipeline.sh adpbetty-manifest.yaml targets.tsv in github-workspace / adpBetty, then test a staging restore with SNAPSHOT_ID=latest RESTORE_TARGET=/tmp/adpbetty-restore-check ./backup-restore-all.sh restore targets.tsv and ./verify-restore.sh /tmp/adpbetty-restore-check.# Zero Trust Identity & Entity Protection Record: Global Exchange Enterprises
+
+## 1. Record Metadata & Verification State
+* **Record ID:** `ENT-GEE-001`
+* **Entity Name:** Global Exchange Enterprises
+* **Entity Role:** `Counterparty / Vendor / Data Controller / Processor` *(specify applicable)*
+* **Verification Status:** `Unverified / Pending Check` *(use `Confirmed`, `Observed in Telemetry`, or `Unverified / Pending Check`)*
+* **Last Verified (UTC):** `2026-12-08T14:35:00Z`
+* **Mapped Repositories:** `sovereign-global-law-hub`, `global-recovery-roadmap`, `adpBetty`, `github-workspace`
+
+## 2. Identity, Telemetry & Exposure Surface
+* **Domains & Web Properties:** `<list domains or subdomains>`
+* **Authentication, SSO & OAuth Integrations:** `<list identity providers, OAuth apps, scopes, and token lifecycles>`
+* **Devices & Cellular / SIM / eSIM Scope:** `<list device classes, OS baselines, and carrier/SIM/eSIM controls>`
+* **Network, VPN, ASN & IP Footprint:** `<list known VPNs, ASNs, IP blocks, and cross-border routing notes>`
+* **Third-Party Trackers, SDKs & Data Brokers:** `<list observed trackers, ad/share flows, or broker touchpoints>`
+
+## 3. Global Statutory & Recovery Mapping
+| Legal / Governance Domain | Applicable Jurisdictions (ISO / Code) | Relevant Statutes, Rules & Authorities | Compliance, Opt-Out or Recovery Notes |
+| :--- | :--- | :--- | :--- |
+| **Constitutional & Civil Rights** | `US`, `US-IN`, `<others>` | `<statutes / constitutional provisions>` | `<due process, appeal, or rights notes>` |
+| **Privacy & "Do Not Sell / Share"** | `EU`, `US`, `<others>` | `<data protection / opt-out statutes>` | `<access, deletion, objection, or opt-out rules>` |
+| **Copyright, IP & Infringement** | `<jurisdictions>` | `<IP / copyright / licensing statutes>` | `<rights, licensing, or infringement notes>` |
+| **Disability Rights, Ownership & Capacity** | `<jurisdictions>` | `<accessibility / capacity / property statutes>` | `<accommodation, guardianship, or asset rules>` |
+| **Lost, Mislaid, Abandoned & Unclaimed Property** | `<jurisdictions>` | `<unclaimed property / escheatment statutes>` | `<dormancy periods, reporting, or claim steps>` |
+
+## 4. Zero Trust Controls, Redaction & Recovery Boundaries
+* **Identity & Access Controls:** Strong authentication, short-lived tokens/mTLS, least-privilege separation of audit vs. admin actions, and anomaly/drift monitoring.
+* **Pre-Commit & Pre-Archive Redaction:** Strip raw session tokens, OAuth secrets, private SSH/GPG keys, tracking IDs, and sensitive logs before Git commits or archive creation; inject runtime credentials via Codespaces secrets or homelab vaults.
+* **Vault & Recovery Boundary:** Keep Google Vault strictly scoped to Google Workspace retention, holds, and eDiscovery; preserve history via `--all --tags` Git bundles (`git bundle verify`), encrypted Restic snapshots (`keep-all`, no time-based pruning), and ZFS snapshots/rollbacks (`zfs snapshot` / `zfs rollback -r`) restored into clean staging directories before reconnecting remotes.
+
+## 5. Audit Log & Evidence Notes
+* **Confirmed Facts:** `<only verified primary-source or direct-inspection facts>`
+* **Observed Telemetry:** `<timestamped observations with raw secrets/tokens redacted>`
+* **Open Questions / Pending Checks:** `<items awaiting verification>`
+github_orchestrator/manifest.pyschema_version: "1.0.0"
+zero_trust_profile:
+  organization_name: "Global Exchange Enterprises"
+  governance_repositories:
+    - "sovereign-global-law-hub"
+    - "global-recovery-roadmap"
+  workspace_repositories:
+    - "adpBetty"
+    - "github-workspace"
+  default_verification_status: "unverified_pending_check" # confirmed | observed_in_telemetry | unverified_pending_check
+  redaction_and_vault_policy:
+    strip_before_commit_or_archive:
+      - "raw_session_tokens"
+      - "oauth_tokens_and_secrets"
+      - "private_ssh_gpg_keys"
+      - "raw_tracking_identifiers"
+      - "unredacted_access_logs"
+    runtime_secrets_source: "codespaces_secrets_or_homelab_vault"
+    google_vault_scope: "google_workspace_retention_holds_ediscovery_only"
+    recovery_stack:
+      - "git_bundle_create_all_tags_and_verify"
+      - "restic_encrypted_keep_all_no_time_pruning"
+      - "zfs_snapshot_and_staging_rollback"
+
+entities:
+  - entity_id: "ENT-GEE-001"
+    legal_or_operating_name: "Global Exchange Enterprises"
+    role_classification:
+      - "data_controller"
+      - "counterparty_or_vendor"
+    verification_status: "unverified_pending_check"
+    last_verified_utc: "2026-12-08T14:35:00Z"
+    jurisdictions:
+      - "US"
+      - "US-IN"
+      - "EU"
+    identity_and_exposure_surface:
+      domains: []
+      auth_and_oauth_endpoints: []
+      devices_and_telecom_identifiers:
+        carrier_sim_esim_notes: ""
+        device_baselines: []
+      network_and_routing:
+        vpn_asn_ip_ranges: []
+      observed_trackers_or_brokers: []
+    legal_and_recovery_mapping:
+      constitutional_civil_rights:
+        statutes: []
+        notes: ""
+      privacy_do_not_sell_share:
+        statutes: []
+        rights_and_opt_out_notes: ""
+      copyright_ip_infringement:
+        statutes: []
+        notes: ""
+      disability_ownership_capacity:
+        statutes: []
+        notes: ""
+      lost_abandoned_unclaimed_property:
+        statutes: []
+        dormancy_and_recovery_notes: ""
+    zero_trust_controls:
+      authentication: "phishing_resistant_mfa_short_lived_credentials_mtls"
+      least_privilege_scope: "read_audit_separated_from_write_export_admin"
+      telemetry_and_drift:
+        monitor_auth_anomalies: true
+        monitor_token_reuse: true
+        monitor_geo_asn_shifts: true
+      retention_and_disposal:
+        lifecycle_policy: ""
+        staging_restore_verified: false
+4. Codespace Rules & Boundaries
+​One Way In, No Way Out: Codespaces are ephemeral development environments—never store private SSH/GPG keys, unencrypted credentials, or raw session/OAuth logs inside the adpBetty working tree or commit history; inject runtime environment variables via Codespaces secrets or homelab vaults.
+​Full-History Preservation: Export targets.tsv with github-orchestrator targets adpbetty-manifest.yaml -o targets.tsv, generate --all --tags Git bundles (git bundle verify), snapshot with encrypted Restic (keep-all / zero time-based pruning) and ZFS snapshots/rollbacks, and restore into clean staging directories before reconnecting remotes.
+​Global Legal & Domain Scope: Keep sovereign-global-law-hub and global-recovery-roadmap aligned across constitutional/civil rights, IP/copyright, privacy and "Do Not Sell / Share" regimes, disability rights/asset ownership/capacity, and lost/mislaid/abandoned/unclaimed property frameworks alongside structured registries for AI platforms, devices/electronics, telecom/SIM/eSIM, data lifecycles, jurisdictions, roles/entities, and VPNs/ASNs/IPs.
+​Concrete Next Steps
+​1. Add & Test Inside adpBetty: Commit .devcontainer/devcontainer.json, .devcontainer/init-codespace.sh, and adpbetty-manifest.yaml (keeping .gitignore excluding build/test/log artifacts), then run pytest -v tests/test_manifest.py and bash .devcontainer/init-codespace.sh ..
+​2. Generate Targets & Run Full-History Backup: Execute github-orchestrator targets adpbetty-manifest.yaml -o targets.tsv, run ./audit-repos.sh targets.tsv, and run ./backup-restore-all.sh backup targets.tsv to lock in a verified baseline snapshot.Write a polished GitHub repository README introduction using the theme 'One way in, no way out' for my security and recovery projects.protoPayload.serviceName="cloudresourcemanager.googleapis.comgcloud projects describe PROJECT_ID
+gcloud logging read 'protoPayload.serviceName="cloudresourcemanager.googleapis.com"' --project=PROJECT_ID --limit=25
+protoPayload.serviceName="cloudresourcemanager.googleapis.com
+# 1. Verify billing linkage
+gcloud billing projects describe PROJECT_ID
+
+# 2. Check effective org policies blocking API activation
+gcloud resource-manager org-policies describe constraints/serviceusage.serviceUsageConsumer --project=PROJECT_ID --effective
+
+# 3. Simulate exact permission across Allow, Deny, and PAB policies (GDP-10 / GDP-11)
+gcloud policy-intelligence troubleshoot-policy iam //cloudresourcemanager.googleapis.com/projects/PROJECT_ID \
+  --principal-email=PRINCIPAL_EMAIL \
+  --permission=serviceusage.services.enable
+cloudresourcemanager.googleapis.com/projects/PROJECT_ID
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="SERVICE_NAME" AND severity>=WARNING' --limit=50
+# GCP & Developer Platform Feed Triage (2026-12-08)
+
+## Scope
+Technical classification and remediation reference compiled from public developer forum summaries on 2026-12-08.
+
+## Summary Matrix
+- **Billing & Payments Sync (4 entries):** Stale `Active` status in Google Payments Center after Cloud Billing closure (`GDP-05`, `GDP-06`, `GDP-13`); delayed support escalation on suspended billing account (`GDP-02`).
+- **Access, Suspensions & IAM (5 entries):** `CONSUMER_SUSPENDED` Play Games 403 (`GDP-01`); `403 AUTH_PERMISSION_DENIED (110002)` on Video Intelligence API (`GDP-11`); Cloud Logging Allow/Deny/PAB verification (`GDP-10`); pending GCP access appeal (`GDP-15`); 38-day pending TRC application (`GDP-12`).
+- **OAuth & Verification (3 entries):** Brand Account selection mismatch (`GDP-03`); bounced Trust & Safety verification email (`GDP-04`); pending privacy policy review (`GDP-09`).
+- **Runtime & Database Operations (2 entries):** Cloud Run `MANUAL_OR_CUSTOMER_MIN_INSTANCE` recycling (`GDP-07`); Cloud SQL mandatory maintenance version behavior (`GDP-16`).
+- **Architecture & Training (2 entries):** Multi-agent governance layer (`GDP-14`); Google & Kaggle AI Evaluation Intensive (`GDP-08`).
+2026-12-08
+forum
+on 2026-12-08
+403cloudresourcemanager.googleapis.com/projects/PROJECT_ID# GCP & Developer Platform Feed Triage (2026-12-08)
+
+## Scope
+Technical classification and remediation reference compiled from public developer forum summaries on 2026-12-08.
+
+## Summary Matrix
+- **Billing & Payments Sync (4 entries):** Stale `Active` status in Google Payments Center after Cloud Billing closure (`GDP-05`, `GDP-06`, `GDP-13`); delayed support escalation on suspended billing account (`GDP-02`).
+- **Access, Suspensions & IAM (5 entries):** `CONSUMER_SUSPENDED` Play Games 403 (`GDP-01`); `403 AUTH_PERMISSION_DENIED (110002)` on Video Intelligence API (`GDP-11`); Cloud Logging Allow/Deny/PAB verification (`GDP-10`); pending GCP access appeal (`GDP-15`); 38-day pending TRC application (`GDP-12`).
+- **OAuth & Verification (3 entries):** Brand Account selection mismatch (`GDP-03`); bounced Trust & Safety verification email (`GDP-04`); pending privacy policy review (`GDP-09`).
+- **Runtime & Database Operations (2 entries):** Cloud Run `MANUAL_OR_CUSTOMER_MIN_INSTANCE` recycling (`GDP-07`); Cloud SQL mandatory maintenance version behavior (`GDP-16`).
+- **Architecture & Training (2 entries):** Multi-agent governance layer (`GDP-14`); Google & Kaggle AI Evaluation Intensive (`GDP-08`).
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="SERVICE_NAME" AND severity>=WARNING' --limit=50
+gcloud projects describe PROJECT_ID
+gcloud logging read 'protoPayload.serviceName="cloudresourcemanager.googleapis.com"' --project=PROJECT_ID --limit=25
+# 1. Verify billing linkage
+gcloud billing projects describe PROJECT_ID
+
+# 2. Check effective org policies blocking API activation
+gcloud resource-manager org-policies describe constraints/serviceusage.serviceUsageConsumer --project=PROJECT_ID --effective
+
+# 3. Simulate exact permission across Allow, Deny, and PAB policies (GDP-10 / GDP-11)
+gcloud policy-intelligence troubleshoot-policy iam //cloudresourcemanager.googleapis.com/projects/PROJECT_ID \
+  --principal-email=PRINCIPAL_EMAIL \
+  --permission=serviceusage.services.enable
+https://discuss.google.dev/t/video-intelligence-api-enable-fails-with-403-auth-permission-denied-110002-despite-owner-permissions/420905https://discuss.google.dev/t/trc-application-pending-for-38-days-request-for-assistance/420903https://discuss.google.dev/t/supported-read-only-verification-of-a-cloud-logging-permission-under-allow-deny-and-pab/420910https://discuss.google.dev/t/closed-billing-accounts-still-showing-as-active-in-payments-center-blocking-ai-subscription/420859Running Betterleaks, Gitleaks, and Semgrep locally and in CI on Git repositories gives you layered coverage: full Git history and pre-commit secret detection, high-throughput secret validation/redaction, and pattern/dataflow Static Application Security Testing (SAST).
+> ⚠️ WARNING: Exposed Secrets Are Already Compromised
+> If a scan finds a real key, token, or password in Git history, revoke and rotate the credential immediately before rewriting history (git filter-repo or BFG). Cleaning history removes the commit string but does not invalidate an already-exposed secret.
+> 
+1. Gitleaks: Full Git History & Pre-Commit Secret Scanning
+Gitleaks inspects git log -p patches and working trees to catch secrets introduced in past commits—even if a later commit deleted them.
+Local Commands
+ * Scan full Git commit history on a local repository:
+   gitleaks git -v /path/to/repo
+
+   (On older/compatible invocations, gitleaks detect --source /path/to/repo --verbose is also used.)
+ * Scan a specific commit range or branch:
+   gitleaks git -v --log-opts="--all main~10..HEAD" /path/to/repo
+
+ * Export a JSON report for triage or CI artifacts:
+   gitleaks git --report-format json --report-path gitleaks-report.json /path/to/repo
+
+ * Block secrets before commit by adding a .git/hooks/pre-commit script (chmod +x .git/hooks/pre-commit) that runs gitleaks protect --staged (or gitleaks git --staged depending on version).
+GitHub Actions Example
+name: Gitleaks Secret Scan
+on: [push, pull_request]
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Required so Gitleaks can scan full Git history
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+2. Betterleaks: High-Throughput Scanning, Validation & Redaction
+Betterleaks (MIT-licensed, maintained by the Gitleaks team) focuses on high-throughput scanning, prefilters, BPE false-positive filtering, and optional credential validation/analysis or log/text redaction.
+Local Commands
+ * Scan a local Git repository or directory (no external credential validation calls by default):
+   betterleaks git -v /path/to/repo
+
+ * Validate or analyze detected credentials when you explicitly want provider checks (-v / --validate or -a / --analyze, or BETTERLEAKS_VALIDATE=true / BETTERLEAKS_ANALYZE=true):
+   betterleaks git -v --validate /path/to/repo
+
+ * Redact secrets from logs or text streams before sharing or archiving:
+   betterleaks redact app.log > app.redacted.log
+
+ * Pin a custom .toml config instead of relying solely on shifting upstream defaults, and use .betterleaksignore or betterleaks fingerprint to track reviewed exceptions.
+3. Semgrep: Open-Source SAST on Git Repositories
+Semgrep scans source code and configuration files across languages using YAML rules. Community Edition rules (semgrep-rules) are open-source, while Pro/Registry rules can add cross-file and deep dataflow analysis.
+Local Commands
+ * Run default / community security rules against a repository:
+   semgrep scan --config auto /path/to/repo
+
+ * Run a specific ruleset or local custom YAML rule file (e.g., p/ci, p/secrets, p/security-audit, or ./custom-rules.yml):
+   semgrep scan --config p/security-audit --config ./rules/ --error /path/to/repo
+
+   (Using --error makes Semgrep exit non-zero when findings match, useful for local checks and CI gates.)
+ * Output SARIF for code-scanning upload or IDE/editor integration:
+   semgrep scan --config p/security-audit --sarif -o semgrep.sarif /path/to/repo
+
+GitHub Actions Example
+name: Semgrep SAST
+on: [push, pull_request]
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/security-audit
+            p/secrets
+
+Practical Workflow Tips
+ * Use fetch-depth: 0 in CI for secret scanners: Shallow clones (fetch-depth: 1) hide prior commits from Git-history secret scans.
+ * Separate fast PR checks from deep audits: Run fast staged/diff scans on every commit/PR, and run full-history secret scans + broader SAST rulesets on a schedule or default-branch push.
+ * Scope suppressions tightly: Keep allowlists/ignores documented in .gitleaks.toml, .betterleaksignore, or inline rule ignores with a clear reason so real vulnerabilities are not masked.
+
 mayRunning Betterleaks, Gitleaks, and Semgrep locally and in CI on Git repositories gives you layered coverage: full Git history and pre-commit secret detection, high-throughput secret validation/redaction, and pattern/dataflow Static Application Security Testing (SAST).
 > ⚠️ WARNING: Exposed Secrets Are Already Compromised
 > If a scan finds a real key, token, or password in Git history, revoke and rotate the credential immediately before rewriting history (git filter-repo or BFG). Cleaning history removes the commit string but does not invalidate an already-exposed secret.
