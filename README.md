@@ -1,6 +1,697 @@
+{
+  "session_id": "CGaPJCkD1GLWZLiDPCVjB8",
+  "language": "en",
+  "timestamp_ms": 1796736406155,
+  "timestamp_utc": "2026-12-08T16:46:46.155Z",
+  "timestamp_local": "2026-12-08T10:46:46.155-06:00",
+  "user_id_status": "masked_or_placeholder",
+  "user_agent": {
+    "raw": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+    "os": "Android",
+    "os_version_reported": "10",
+    "device_token": "K",
+    "browser": "Chrome",
+    "browser_major_version": 160,
+    "is_reduced_ua": true
+  },
+  "url": "https://safety.google/intl/en_us/products/#android",
+  "anchor": "android",
+  "timezone_offset_seconds": -21600,
+  "timezone_offset_hours": -6.0,
+  "platform": "Web",
+  "library_version": 438217234
+}
+from datetime import datetime, timezone, timedelta
+import json
+import re
+from urllib.parse import urlparse, urldefrag
+
+
+def parse_and_validate_diag(raw_text: str) -> dict:
+    lines = [line.strip() for line in raw_text.strip().splitlines() if line.strip()]
+    pairs = {}
+    i = 0
+    while i < len(lines):
+        key = lines[i]
+        if key.lower() == "arrow_back":
+            i += 1
+            continue
+        if i + 1 < len(lines):
+            pairs[key] = lines[i + 1]
+            i += 2
+        else:
+            i += 1
+
+    errors = []
+    warnings = []
+
+    session_id = pairs.get("Session Id", "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{12,64}", session_id):
+        warnings.append("Session Id format is unusual or empty.")
+
+    language = pairs.get("Language", "")
+    if not re.fullmatch(r"[a-z]{2}(-[A-Z]{2})?", language):
+        warnings.append(f"Non-standard language tag: {language!r}")
+
+    try:
+        ts_ms = int(pairs["Time"])
+        if ts_ms < 0:
+            errors.append("Time cannot be negative.")
+    except (KeyError, ValueError):
+        raise ValueError("Missing or invalid 'Time' epoch milliseconds field.")
+
+    try:
+        tz_offset_sec = int(pairs["Timezone Offset"])
+        if not (-12 * 3600 <= tz_offset_sec <= 14 * 3600) or tz_offset_sec % 900 != 0:
+            warnings.append(f"Unusual timezone offset in seconds: {tz_offset_sec}")
+    except (KeyError, ValueError):
+        raise ValueError("Missing or invalid 'Timezone Offset' field.")
+
+    raw_url = pairs.get("URL", "")
+    base_url, fragment = urldefrag(raw_url)
+    parsed_url = urlparse(base_url)
+    if parsed_url.scheme != "https" or not parsed_url.netloc:
+        errors.append(f"URL must use HTTPS with a valid host: {raw_url!r}")
+
+    user_id_raw = pairs.get("User ID", "")
+    user_id_masked = "currently logged-in user id" in user_id_raw.lower() or not user_id_raw
+
+    ua_raw = pairs.get("User Agent", "")
+    reduced_ua = bool(re.search(r"\(Linux;\s*Android\s+10;\s*K\)", ua_raw))
+    chrome_match = re.search(r"Chrome/(\d+)\.", ua_raw)
+    chrome_major = int(chrome_match.group(1)) if chrome_match else None
+
+    try:
+        lib_version = int(pairs["Library Version"])
+    except (KeyError, ValueError):
+        lib_version = None
+        warnings.append("Missing or non-integer 'Library Version'.")
+
+    dt_utc = datetime.fromtimestamp(ts_ms / 1000.0, tz=timezone.utc)
+    dt_local = dt_utc.astimezone(timezone(timedelta(seconds=tz_offset_sec)))
+
+    return {
+        "valid": len(errors) == 0,
+        "errors": errors,
+        "warnings": warnings,
+        "normalized": {
+            "session_id": session_id,
+            "language": language,
+            "timestamp_ms": ts_ms,
+            "timestamp_utc": dt_utc.isoformat(),
+            "timestamp_local": dt_local.isoformat(),
+            "timezone_offset_seconds": tz_offset_sec,
+            "user_id_masked": user_id_masked,
+            "platform": pairs.get("Platform"),
+            "library_version": lib_version,
+            "url": raw_url,
+            "fragment": fragment or None,
+            "ua_reduced_android_10_k": reduced_ua,
+            "chrome_major": chrome_major,
+        },
+    }
+
+
+if __name__ == "__main__":
+    sample = """Arrow_back
+Account and System Info
+Session Id
+CGaPJCkD1GLWZLiDPCVjB8
+Language
+en
+Time
+1796736406155
+User ID
+Your currently logged-in user id.
+User Agent
+Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36
+URL
+https://safety.google/intl/en_us/products/#android
+Timezone Offset
+-21600
+Platform
+Web
+Library Version
+438217234"""
+    print(json.dumps(parse_and_validate_diag(sample), indent=2))
+[Client Capture / UI Export]
+          │
+          ▼
+[Ingestion & Redaction Gate] ──► Strip/flag Session IDs, mask User IDs, normalize line endings
+          │
+          ▼
+[Schema & Clock Validator]   ──► Enforce epoch ms, [-43200, +50400]s TZ offset, HTTPS URL, UA/Lib parsing
+          │
+          ├──────────────────────────┐
+          ▼                          ▼
+[Canonical JSON / JSONL Store] [Security & Drift Alerts]
+  ├── Raw Redacted Snapshot        ├── Clock/TZ skew vs. expected offset
+  ├── Canonical Record             ├── Unexpected host/path/anchor
+  └── SHA-256 Manifest / Index     └── Browser/Library version anomalies
+          │
+          ▼
+[Immutable Archive / Backup] ──► Versioned snapshots, checksum verification, retention lifecycle
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AccountAndSystemInfoSnapshot",
+  "type": "object",
+  "required": [
+    "record_id",
+    "ingested_at_utc",
+    "session",
+    "locale",
+    "timing",
+    "user_agent",
+    "target_url",
+    "platform",
+    "library_version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "ingested_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "session": {
+      "type": "object",
+      "required": ["session_id_raw", "session_id_redacted", "user_id_state"],
+      "additionalProperties": false,
+      "properties": {
+        "session_id_raw": { "type": "string", "minLength": 1 },
+        "session_id_redacted": { "type": "string", "minLength": 1 },
+        "user_id_state": {
+          "type": "string",
+          "enum": ["masked_placeholder", "unmasked_id", "empty"]
+        }
+      }
+    },
+    "locale": {
+      "type": "object",
+      "required": ["language"],
+      "additionalProperties": false,
+      "properties": {
+        "language": { "type": "string", "pattern": "^[a-z]{2}(-[A-Za-z0-9]{2,8})?$" }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "required": [
+        "epoch_ms",
+        "utc_iso",
+        "local_iso",
+        "timezone_offset_seconds",
+        "timezone_offset_hours"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "epoch_ms": { "type": "integer", "minimum": 0 },
+        "utc_iso": { "type": "string" },
+        "local_iso": { "type": "string" },
+        "timezone_offset_seconds": { "type": "integer", "minimum": -43200, "maximum": 50400 },
+        "timezone_offset_hours": { "type": "number" }
+      }
+    },
+    "user_agent": {
+      "type": "object",
+      "required": ["raw", "os", "os_version", "device_token", "browser", "browser_major", "reduced_ua"],
+      "additionalProperties": false,
+      "properties": {
+        "raw": { "type": "string", "minLength": 1 },
+        "os": { "type": "string" },
+        "os_version": { "type": ["string", "null"] },
+        "device_token": { "type": ["string", "null"] },
+        "browser": { "type": ["string", "null"] },
+        "browser_major": { "type": ["integer", "null"] },
+        "reduced_ua": { "type": "boolean" }
+      }
+    },
+    "target_url": {
+      "type": "object",
+      "required": ["raw", "scheme", "host", "path", "fragment"],
+      "additionalProperties": false,
+      "properties": {
+        "raw": { "type": "string" },
+        "scheme": { "type": "string", "enum": ["https"] },
+        "host": { "type": "string", "minLength": 1 },
+        "path": { "type": "string" },
+        "fragment": { "type": ["string", "null"] }
+      }
+    },
+    "platform": {
+      "type": "string",
+      "minLength": 1
+    },
+    "library_version": {
+      "type": ["integer", "null"]
+    }
+  }
+}
+from __future__ import annotations
+
+from dataclasses import dataclass, asdict
+from datetime import datetime, timezone, timedelta
 import hashlib
 import json
+from pathlib import Path
+import re
+from typing import Any
+from urllib.parse import urlparse, urldefrag
+
+
+KNOWN_KEYS = {
+    "Session Id",
+    "Language",
+    "Time",
+    "User ID",
+    "User Agent",
+    "URL",
+    "Timezone Offset",
+    "Platform",
+    "Library Version",
+}
+
+
+@dataclass
+class BlueprintRecord:
+    record_id: str
+    ingested_at_utc: str
+    session: dict[str, Any]
+    locale: dict[str, Any]
+    timing: dict[str, Any]
+    user_agent: dict[str, Any]
+    target_url: dict[str, Any]
+    platform: str
+    library_version: int | None
+    validation: dict[str, Any]
+
+
+def _redact_session_id(session_id: str) -> str:
+    if not session_id:
+        return "<EMPTY>"
+    if len(session_id) <= 8:
+        return "*" * len(session_id)
+    return f"{session_id[:4]}...{session_id[-4:]}"
+
+
+def parse_snapshot_lines(raw_text: str) -> dict[str, str]:
+    lines = [ln.strip() for ln in raw_text.replace("\r\n", "\n").splitlines() if ln.strip()]
+    parsed: dict[str, str] = {}
+    i = 0
+    while i < len(lines):
+        token = lines[i]
+        if token.lower() == "arrow_back" or token == "Account and System Info":
+            i += 1
+            continue
+        if token in KNOWN_KEYS and i + 1 < len(lines):
+            # Collect multi-line values until the next known key if needed
+            val_lines = [lines[i + 1]]
+            j = i + 2
+            while j < len(lines) and lines[j] not in KNOWN_KEYS:
+                val_lines.append(lines[j])
+                j += 1
+            parsed[token] = " ".join(val_lines)
+            i = j
+        else:
+            i += 1
+    return parsed
+
+
+def build_blueprint_record(
+    raw_text: str,
+    expected_tz_offset_seconds: int | None = -21600,
+    allowed_hosts: set[str] | None = None,
+) -> BlueprintRecord:
+    allowed_hosts = allowed_hosts or {"safety.google"}
+    kv = parse_snapshot_lines(raw_text)
+
+    errors: list[str] = []
+    warnings: list[str] = []
+    flags: list[str] = []
+
+    if "Time" not in kv:
+        raise ValueError("Missing required field: Time")
+    if "Timezone Offset" not in kv:
+        raise ValueError("Missing required field: Timezone Offset")
+    if "URL" not in kv:
+        raise ValueError("Missing required field: URL")
+
+    try:
+        epoch_ms = int(kv["Time"])
+        if epoch_ms < 0:
+            errors.append("Time must be non-negative epoch milliseconds.")
+    except ValueError as exc:
+        raise ValueError(f"Invalid Time value: {kv['Time']!r}") from exc
+
+    try:
+        tz_sec = int(kv["Timezone Offset"])
+        if not (-43200 <= tz_sec <= 50400) or tz_sec % 900 != 0:
+            warnings.append(f"Non-standard timezone offset: {tz_sec}s")
+    except ValueError as exc:
+        raise ValueError(f"Invalid Timezone Offset: {kv['Timezone Offset']!r}") from exc
+
+    if expected_tz_offset_seconds is not None and tz_sec != expected_tz_offset_seconds:
+        flags.append(
+            f"TZ_OFFSET_DRIFT: got {tz_sec}s, expected {expected_tz_offset_seconds}s"
+        )
+
+    dt_utc = datetime.fromtimestamp(epoch_ms / 1000.0, tz=timezone.utc)
+    dt_local = dt_utc.astimezone(timezone(timedelta(seconds=tz_sec)))
+
+    # Validate clock sanity relative to ingestion time if within a plausible window
+    now_utc = datetime.now(timezone.utc)
+    skew_seconds = abs((now_utc - dt_utc).total_seconds())
+    if skew_seconds > 86400 * 365:
+        warnings.append(f"Snapshot timestamp differs from current wall clock by {skew_seconds:.0f}s.")
+
+    session_raw = kv.get("Session Id", "")
+    if not session_raw:
+        warnings.append("Missing Session Id.")
+    elif not re.fullmatch(r"[A-Za-z0-9_-]{8,128}", session_raw):
+        warnings.append("Session Id contains unexpected characters or length.")
+
+    user_id_raw = kv.get("User ID", "")
+    if not user_id_raw:
+        user_id_state = "empty"
+    elif "currently logged-in user id" in user_id_raw.lower():
+        user_id_state = "masked_placeholder"
+    else:
+        user_id_state = "unmasked_id"
+        flags.append("UNMASKED_USER_ID_DETECTED")
+
+    lang = kv.get("Language", "")
+    if lang and not re.fullmatch(r"[a-z]{2}(?:-[A-Za-z0-9]{2,8})?", lang):
+        warnings.append(f"Unexpected Language format: {lang!r}")
+
+    ua_raw = kv.get("User Agent", "")
+    reduced_ua = bool(re.search(r"\(Linux;\s*Android\s+10;\s*K\)", ua_raw))
+    os_match = re.search(r"\(([^;)]+);\s*([^;)]+);\s*([^)]+)\)", ua_raw)
+    os_name = "Android" if "Android" in ua_raw else (os_match.group(1).strip() if os_match else None)
+    os_ver = None
+    dev_token = None
+    if os_match:
+        parts = [p.strip() for p in os_match.group(0)[1:-1].split(";")]
+        if len(parts) >= 2 and parts[1].startswith("Android "):
+            os_ver = parts[1].removeprefix("Android ").strip()
+        if len(parts) >= 3:
+            dev_token = parts[2]
+
+    chrome_match = re.search(r"Chrome/(\d+)\.(\d+)\.(\d+)\.(\d+)", ua_raw)
+    browser_name = "Chrome" if chrome_match else None
+    browser_major = int(chrome_match.group(1)) if chrome_match else None
+    if reduced_ua:
+        flags.append("REDUCED_UA_ANDROID_10_K")
+
+    raw_url = kv["URL"]
+    no_frag_url, fragment = urldefrag(raw_url)
+    parsed = urlparse(no_frag_url)
+    if parsed.scheme != "https":
+        errors.append(f"Non-HTTPS URL scheme: {parsed.scheme!r}")
+    if not parsed.netloc:
+        errors.append("URL missing hostname.")
+    elif parsed.netloc not in allowed_hosts:
+        flags.append(f"UNEXPECTED_HOST:{parsed.netloc}")
+
+    platform_val = kv.get("Platform", "Unknown")
+    lib_ver_raw = kv.get("Library Version", "")
+    try:
+        lib_ver = int(lib_ver_raw) if lib_ver_raw else None
+    except ValueError:
+        lib_ver = None
+        warnings.append(f"Non-integer Library Version: {lib_ver_raw!r}")
+
+    canonical_payload = {
+        "session_id_raw": session_raw,
+        "epoch_ms": epoch_ms,
+        "tz_sec": tz_sec,
+        "url": raw_url,
+        "ua_raw": ua_raw,
+        "platform": platform_val,
+        "library_version": lib_ver,
+    }
+    record_id = hashlib.sha256(
+        json.dumps(canonical_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+    return BlueprintRecord(
+        record_id=record_id,
+        ingested_at_utc=now_utc.isoformat(),
+        session={
+            "session_id_raw": session_raw,
+            "session_id_redacted": _redact_session_id(session_raw),
+            "user_id_state": user_id_state,
+        },
+        locale={"language": lang or None},
+        timing={
+            "epoch_ms": epoch_ms,
+            "utc_iso": dt_utc.isoformat(),
+            "local_iso": dt_local.isoformat(),
+            "timezone_offset_seconds": tz_sec,
+            "timezone_offset_hours": tz_sec / 3600.0,
+        },
+        user_agent={
+            "raw": ua_raw,
+            "os": os_name,
+            "os_version": os_ver,
+            "device_token": dev_token,
+            "browser": browser_name,
+            "browser_major": browser_major,
+            "reduced_ua": reduced_ua,
+        },
+        target_url={
+            "raw": raw_url,
+            "scheme": parsed.scheme,
+            "host": parsed.netloc,
+            "path": parsed.path,
+            "fragment": fragment or None,
+        },
+        platform=platform_val,
+        library_version=lib_ver,
+        validation={
+            "valid": len(errors) == 0,
+            "errors": errors,
+            "warnings": warnings,
+            "flags": flags,
+        },
+    )
+
+
+def write_outputs(record: BlueprintRecord, out_dir: Path, public_safe: bool = True) -> dict[str, str]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    data = asdict(record)
+    if public_safe:
+        data["session"]["session_id_raw"] = data["session"]["session_id_redacted"]
+
+    jsonl_path = out_dir / "snapshots.jsonl"
+    line = json.dumps(data, sort_keys=True, separators=(",", ":")) + "\n"
+    with jsonl_path.open("a", encoding="utf-8") as f:
+        f.write(line)
+
+    record_file = out_dir / f"{record.record_id[:16]}.json"
+    record_file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+    sha256_record = hashlib.sha256(record_file.read_bytes()).hexdigest()
+    manifest_path = out_dir / "manifest.csv"
+    write_header = not manifest_path.exists()
+    with manifest_path.open("a", encoding="utf-8") as mf:
+        if write_header:
+            mf.write("record_id,utc_iso,host,fragment,platform,library_version,sha256_file\n")
+        mf.write(
+            f"{record.record_id},{record.timing['utc_iso']},{record.target_url['host']},"
+            f"{record.target_url['fragment'] or ''},{record.platform},"
+            f"{record.library_version or ''},{sha256_record}\n"
+        )
+
+    return {
+        "jsonl": str(jsonl_path),
+        "record_json": str(record_file),
+        "manifest_csv": str(manifest_path),
+        "sha256_file": sha256_record,
+    }
+
+
+if __name__ == "__main__":
+    SAMPLE = """Arrow_back
+Account and System Info
+Session Id
+CGaPJCkD1GLWZLiDPCVjB8
+Language
+en
+Time
+1796736406155
+User ID
+Your currently logged-in user id.
+User Agent
+Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36
+URL
+https://safety.google/intl/en_us/products/#android
+Timezone Offset
+-21600
+Platform
+Web
+Library Version
+438217234"""
+
+    rec = build_blueprint_record(SAMPLE)
+    paths = write_outputs(rec, Path("./diag_out"), public_safe=True)
+    print(json.dumps({"record_id": rec.record_id, "outputs": paths, "validation": rec.validation}, indent=2))
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass, asdict
+from datetime import datetime, timezone, timedelta
+import hashlib
+import json
+from pathlib import Path
+import re
+from typing import Any
+from urllib.parse import urlparse, urldefrag
+
+
+KNOWN_KEYS = {
+    "Session Id",
+    "Language",
+    "Time",
+    "User ID",
+    "User Agent",
+    "URL",
+    "Timezone Offset",
+    "Platform",
+    "Library Version",
+}
+
+
+@dataclass
+class DiagnosticRecord:
+    record_id: str
+    source_file: str
+    ingested_at_utc: str
+    session: dict[str, Any]
+    locale: dict[str, Any]
+    timing: dict[str, Any]
+    user_agent: dict[str, Any]
+    target_url: dict[str, Any]
+    platform: str
+    library_version: int | None
+    validation: dict[str, Any]
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def redact_session_id(session_id: str) -> str:
+    if not session_id:
+        return "<EMPTY>"
+    if len(session_id) <= 8:
+        return "*" * len(session_id)
+    return f"{session_id[:4]}...{session_id[-4:]}"
+
+
+def parse_snapshot_lines(raw_text: str) -> dict[str, str]:
+    lines = [ln.strip() for ln in raw_text.replace("\r\n", "\n").splitlines() if ln.strip()]
+    parsed: dict[str, str] = {}
+    i = 0
+    while i < len(lines):
+        token = lines[i]
+        if token.lower() == "arrow_back" or token == "Account and System Info":
+            i += 1
+            continue
+        if token in KNOWN_KEYS and i + 1 < len(lines):
+            val_lines = [lines[i + 1]]
+            j = i + 2
+            while j < len(lines) and lines[j] not in KNOWN_KEYS:
+                val_lines.append(lines[j])
+                j += 1
+            parsed[token] = " ".join(val_lines)
+            i = j
+        else:
+            i += 1
+    return parsed
+
+
+def parse_diagnostic_file(
+    file_path: Path,
+    expected_tz_offset_seconds: int | None = -21600,
+    allowed_hosts: set[str] | None = None,
+) -> DiagnosticRecord:
+    allowed_hosts = allowed_hosts or {"safety.google"}
+    raw_text = file_path.read_text(encoding="utf-8")
+    kv = parse_snapshot_lines(raw_text)
+
+    errors: list[str] = []
+    warnings: list[str] = []
+    flags: liimport hashlib
+import json
+179673640615
+438217234
+urllib.parse
+0
+1
+2
+3600
+14
+900
+parsed_url.scheme
+50400
+86400
+parsed.scheme
+parsed.netloc
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments & packaging
+.venv/
+venv/
+ENV/
+env/
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Testing & linting caches
+.pytest_cache/
+.coverage
+coverage.xml
+.ruff_cache/
+.mypy_cache/
+.pre-commit-config.yaml.bak
+
+# Diagnostic pipeline inputs, outputs & SQLite stores
+diag_inbox/
+diag_store/
+diag_out/
+packets/
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Logs & OS / editor artifacts
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+coverage.xml
+1796736406155
 import string
+1796736406155
 from typing import Dict, List, Tuple
 
 ALPHABET = string.ascii_uppercase
