@@ -1,3 +1,126 @@
+import hashlib
+import json
+import string
+from typing import Dict, List, Tuple
+
+ALPHABET = string.ascii_uppercase
+
+
+def normalize_letters(text: str) -> str:
+    """Keep only ASCII letters A-Z in uppercase."""
+    return "".join(ch for ch in text.upper() if ch in ALPHABET)
+
+
+def scan_els(
+    text: str,
+    target: str,
+    max_step: int = 25,
+    include_reverse: bool = True,
+) -> List[Dict[str, object]]:
+    """
+    Scan normalized text for equidistant letter sequences matching `target`.
+    Returns matches with start index, step size, and sampled character indices.
+    """
+    stream = normalize_letters(text)
+    needle = normalize_letters(target)
+    if not stream or not needle or len(needle) > len(stream):
+        return []
+
+    steps = list(range(1, max_step + 1))
+    if include_reverse:
+        steps.extend(range(-1, -max_step - 1, -1))
+
+    hits: List[Dict[str, object]] = []
+    needle_len = len(needle)
+    stream_len = len(stream)
+
+    for step in steps:
+        for start in range(stream_len):
+            end_pos = start + (needle_len - 1) * step
+            if end_pos < 0 or end_pos >= stream_len:
+                continue
+
+            positions = [start + i * step for i in range(needle_len)]
+            extracted = "".join(stream[p] for p in positions)
+            if extracted == needle:
+                hits.append(
+                    {
+                        "start": start,
+                        "step": step,
+                        "positions": positions,
+                        "matched": extracted,
+                    }
+                )
+    return hits
+
+
+def vigenere_transform(text: str, key: str, decrypt: bool = False) -> str:
+    """
+    Encrypt or decrypt alphabetic characters with a repeating keyword.
+    Non-alphabetic characters are preserved as-is.
+    """
+    clean_key = normalize_letters(key)
+    if not clean_key:
+        raise ValueError("Key must contain at least one A-Z letter.")
+
+    out: List[str] = []
+    key_idx = 0
+
+    for ch in text:
+        upper_ch = ch.upper()
+        if upper_ch in ALPHABET:
+            shift = ALPHABET.index(clean_key[key_idx % len(clean_key)])
+            if decrypt:
+                shift = -shift
+            base = ord("A") if ch.isupper() else ord("a")
+            shifted = (ord(upper_ch) - ord("A") + shift) % 26
+            out.append(chr(base + shifted))
+            key_idx += 1
+        else:
+            out.append(ch)
+
+    return "".join(out)
+
+
+def compute_sha256_manifest(record: Dict[str, object]) -> str:
+    """Compute a deterministic SHA-256 digest over canonical JSON."""
+    canonical = json.dumps(record, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def verify_integrity(record: Dict[str, object], expected_hex: str) -> bool:
+    """Verify whether a record matches its expected SHA-256 digest."""
+    actual_hex = compute_sha256_manifest(record)
+    return actual_hex == expected_hex
+
+
+if __name__ == "__main__":
+    # 1. Equidistant Letter Sequence (ELS) scan example
+    sample_stream = "S_T_O_N_E_C_I_P_H_E_R_L_A_B_S"
+    els_matches = scan_els(sample_stream, target="CODE", max_step=10)
+    print("ELS matches for 'CODE':", els_matches)
+
+    # 2. Basic keyed cipher (Vigenere) example
+    plaintext = "Meet at the South Loop gate at 18:30."
+    cipher_key = "KEYSTONE"
+    ciphertext = vigenere_transform(plaintext, cipher_key, decrypt=False)
+    recovered = vigenere_transform(ciphertext, cipher_key, decrypt=True)
+    print("Ciphertext:", ciphertext)
+    print("Recovered :", recovered)
+
+    # 3. Hash integrity check example (tamper detection, not encryption)
+    payload = {
+        "record_id": "REC-001",
+        "mode": "keyed-vigenere",
+        "ciphertext": ciphertext,
+    }
+    digest = compute_sha256_manifest(payload)
+    print("SHA-256   :", digest)
+    print("Intact?   :", verify_integrity(payload, digest))
+
+    tampered_payload = dict(payload, ciphertext=ciphertext.replace("e", "x", 1))
+    print("Tampered intact?:", verify_integrity(tampered_payload, digest))
+
 **URGENT SECURITY & FRAUD ALERT — STOLEN PHYSICAL ID & PASSPHRASE REQUIREMENT**
 
 **Date:** [Month Day, Year]  
